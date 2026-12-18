@@ -1,0 +1,197 @@
+{
+  "job_id": "3d3f2e26-54a4-4bea-8758-ac056e550746",
+  "document_id": "8593e490-a9c0-494e-bade-bfadd688faf4",
+  "frozen_at": "2026-12-18T14:29:26.252Z",
+  "requirement_count": 58,
+  "categories": [
+    {
+      "id": "cat-1",
+      "name": "Firmware Platform, GPIO & Boot",
+      "description": "Covers the ESP32-C5 and ESP-IDF project foundation, pin and configuration surfaces, module layout, initialization checks, safe boot defaults, and USB CDC diagnostics.",
+      "requirements": [
+        "The firmware shall run on the PCBCupid GD005-Glyph-C5 (ESP32-C5) using ESP-IDF v5.5 or a later compatible release with ESP32-C5 support and C / FreeRTOS.",
+        "The firmware shall provide read-only debug logging over Native USB Serial/JTAG CDC and shall not use the application UART0 console.",
+        "The firmware shall configure the stated peripheral GPIO assignments and directions, use native GPIO numbers for GPIO and LEDC configuration, and shall not automatically remap GPIOs.",
+        "The firmware shall leave the listed unused pins unconfigured.",
+        "The firmware shall not enable internal pull-up or pull-down resistors on GPIO1.",
+        "The firmware shall define all tunable values as #define macros, or as Kconfig symbols mapped to macros, in one header.",
+        "The firmware shall not provide /start or /stop HTTP endpoints, ESP32-CAM firmware or camera capture/image processing, USB CDC command input, UART0 application use, BLE, Zigbee, Thread, OTA updates, MQTT, WebSockets, deep sleep, a web UI, a SKIP sorting branch, or persistent NVS counters.",
+        "The firmware architecture shall provide the stated module boundaries and responsibilities: app_config for pin map, tunable defaults, and Kconfig bindings; Kconfig.projbuild for Wi-Fi and HTTP configuration; motor_ctrl for synchronized TB6612FNG control with LEDC soft-start and brake; servo_ctrl for the 50 Hz MG90S driver; sensors for debounced active-LOW IR and periodic HC-SR04 reading; wifi_net for Wi-Fi STA initialization, auto-reconnect, and IP-ready events; http_api for the specified server and classification client endpoints; conveyor_fsm for the deterministic state machine and counters; and main for boot sequencing and task startup.",
+        "The project shall include a complete, buildable ESP-IDF project targeting esp32c5, with CMakeLists.txt, sdkconfig.defaults, Kconfig.projbuild, and the specified modules.",
+        "The firmware shall check the return value of every initialization operation.",
+        "The firmware shall keep STBY LOW if an initialization operation fails.",
+        "The firmware shall log all state transitions, IR events, /classify results, timeouts, and bin-full warnings concisely over USB CDC using ESP_LOGI, ESP_LOGW, or ESP_LOGE.",
+        "During boot and recovery from reset, watchdog, or brownout, the controller shall hold GPIO23 STBY LOW, hold IN1/IN2 LOW, set PWMA/PWMB to 0%, set the servo to Neutral at 90°, initialize USB CDC logging with UART0 disabled, GPIO, LEDC, the ultrasonic timer, and Wi-Fi STA, and log [BOOT] INIT_DONE; STBY shall remain LOW until Wi-Fi connects.",
+        "Before enabling LEDC PWM on GPIO15 for MOTOR_B_PWM, the firmware shall confirm during hardware commissioning that GPIO15 is available on the installed Glyph C5 module and is not reserved for flash or PSRAM; it shall retain the existing assignment unless a hardware conflict is confirmed."
+      ],
+      "requirement_ids": [
+        "NFR-001",
+        "IF-001",
+        "IF-002",
+        "IF-003",
+        "IF-004",
+        "NFR-002",
+        "IF-005",
+        "IF-015",
+        "NFR-004",
+        "FR-023",
+        "SF-002",
+        "DIAG-001",
+        "FR-027",
+        "HW-002"
+      ],
+      "tasks": [],
+      "gate": "ask",
+      "criteria": []
+    },
+    {
+      "id": "cat-2",
+      "name": "Wi-Fi Connectivity & Network Readiness",
+      "description": "Covers Wi-Fi STA configuration, Wi-Fi-only NVS initialization, reconnect behavior, disconnect recovery, and the transition to an armed, IP-ready controller.",
+      "requirements": [
+        "The firmware shall expose Wi-Fi STA SSID, Wi-Fi STA password, laptop API host, laptop API port, and HTTP server port as menuconfig settings in Kconfig.projbuild with #define fallbacks, using the documented placeholders for credentials and host and defaults of 8000 for the laptop API port and 80 for the HTTP server port.",
+        "The firmware shall automatically reconnect to Wi-Fi after a disconnect using bounded backoff.",
+        "The firmware shall initialize nvs_flash solely for ESP-IDF Wi-Fi driver calibration and state.",
+        "On WIFI_EVENT_STA_DISCONNECTED, the controller shall immediately stop active motors, set STBY LOW and stby=false, log [WARN] WIFI_LOST, and return to BOOT_WAIT_WIFI until Wi-Fi reconnects and the controller is re-armed.",
+        "When Wi-Fi acquires an IP address, the controller shall start the HTTP server, confirm motor direction and PWM outputs are zero before driving STBY HIGH, arm the IR edge detector, log [STATE] ARMED ip=<ip>, and transition to IDLE with the belt stationary."
+      ],
+      "requirement_ids": [
+        "FR-012",
+        "FR-013",
+        "FR-014",
+        "FR-021",
+        "FR-026"
+      ],
+      "tasks": [],
+      "gate": "ask",
+      "criteria": []
+    },
+    {
+      "id": "cat-3",
+      "name": "Sensor Acquisition & Bin Monitoring",
+      "description": "Covers debounced IR detection, periodic HC-SR04 measurement, ultrasonic timeout handling, and bin-full detection state.",
+      "requirements": [
+        "The firmware shall interpret IR sensor LOW as object present and HIGH as clear, and trigger only on a debounced HIGH-to-LOW edge after LOW has remained continuous for 50 ms.",
+        "The firmware shall generate a 10 µs HIGH trigger pulse, measure the HC-SR04 ECHO HIGH width with esp_timer_get_time(), and convert valid echo duration to distance using distance_cm = echo_us / 58.0f.",
+        "The firmware shall time out an ultrasonic echo measurement after 30000 µs, report -1.0 cm on timeout, and not treat a timed-out reading as a bin-full reading.",
+        "The firmware shall sample the ultrasonic sensor periodically in the background every 250 ms without blocking.",
+        "The firmware shall set bin_full true and log a BIN_FULL warning when at least three consecutive valid readings are below 10.0 cm, and shall not halt the belt or block commands because of this warning.",
+        "The firmware shall reset the consecutive bin-full reading count when an ultrasonic sample is invalid."
+      ],
+      "requirement_ids": [
+        "FR-005",
+        "FR-007",
+        "FR-008",
+        "FR-009",
+        "FR-010",
+        "FR-024"
+      ],
+      "tasks": [],
+      "gate": "ask",
+      "criteria": []
+    },
+    {
+      "id": "cat-4",
+      "name": "Motor & Servo Control",
+      "description": "Covers synchronized motor direction, PWM, soft-start and braking, servo positioning, separate PWM timers, and safe sequencing of actuator power demands.",
+      "requirements": [
+        "The firmware shall drive Motor A and Motor B in lockstep for the shared belt, applying equal run duty to both motors and never driving one motor while the other is stopped or braked.",
+        "The firmware shall configure motor PWM at 1000 Hz with 10-bit resolution and soft-start both motors from 0% to MOTOR_RUN_DUTY_PCT over 150 ms.",
+        "The firmware shall set forward direction to AIN1=1 and AIN2=0, set reverse direction to the inverted logic, and configure Motor B direction according to MOTOR_B_INVERT_DIR, whose default is 0.",
+        "On IR detection, the firmware shall short-brake the motors with IN1=1, IN2=1, and PWM=0% for 80 ms, then set IN1=0, IN2=0, PWM=100%, and keep STBY HIGH for coast/idle stop.",
+        "The firmware shall control the MG90S servo using 50 Hz LEDC PWM with a 20000 µs period and support the Neutral 90°, ACCEPT 45° (Bin A), and REJECT 135° (Bin B) positions using the specified pulse widths and duty cycles.",
+        "The firmware shall sequence motor and servo actuation to avoid simultaneous hard-stall starts on the shared +5V_EXT supply.",
+        "The firmware shall use separate LEDC timers for motor PWM and servo PWM."
+      ],
+      "requirement_ids": [
+        "FR-001",
+        "FR-002",
+        "FR-003",
+        "FR-004",
+        "FR-006",
+        "HW-001",
+        "IF-016"
+      ],
+      "tasks": [],
+      "gate": "ask",
+      "criteria": []
+    },
+    {
+      "id": "cat-5",
+      "name": "Conveyor State Machine & Safety Interlocks",
+      "description": "Covers conveyor state transitions, sorting and recovery behavior, unresolved-object handling, and safety interlocks that govern whether motion may proceed.",
+      "requirements": [
+        "On a non-200 response, connection error, timeout, malformed JSON, or decision other than ACCEPT or REJECT, the controller shall keep the belt stopped, leave the servo Neutral, not sort, log [ERR] CLASSIFY_FAILED with a reason, return to IDLE, and latch the object as unresolved.",
+        "The controller shall retry classification while stationary when a subsequent /con_for is received and the unresolved object is still present, reject reverse commands while an object is unresolved, and clear the unresolved-object latch only after successful sorting or confirmed manual removal indicated by debounced IR HIGH.",
+        "In IDLE, the controller shall keep motors OFF, STBY HIGH, and the servo Neutral; accept /con_for and /con_rev subject to the unresolved-object interlock; and classify without advancing when IR is already LOW on a forward command or a newly inserted object generates a debounced HIGH-to-LOW IR_OUT edge.",
+        "In CON_FOR, the controller shall soft-start Motor A and Motor B forward for the requested duration and, on a debounced IR LOW condition lasting 50 ms, immediately brake or stop both motors, cancel the move timer, log [EVENT] OBJECT_DETECTED, and transition to CLASSIFYING; if the timer expires cleanly, it shall stop the motors and transition to IDLE.",
+        "In CON_REV, the controller shall soft-start Motor A and Motor B in reverse for the requested duration, ignore IR sorting triggers, and stop the motors and transition to IDLE when the timer expires.",
+        "In CLASSIFYING, the controller shall keep motors OFF and the servo Neutral, execute the classification POST in the FSM task while keeping the HTTP server responsive to GET /status, and on a valid ACCEPT or REJECT store the decision, log it, and transition to SORTING; on error or timeout it shall log [ERR] CLASSIFY_FAILED, not sort, latch the unresolved object, and transition to IDLE.",
+        "The controller shall disable STBY immediately through a safety path independent of the blocking FSM and serialize motor enable with Wi-Fi disconnect handling so stale tasks cannot re-enable STBY.",
+        "The controller shall cancel pending motion and stale classification responses on interruption, never resume an interrupted move automatically, and require manual clearance if sorting was interrupted and object location is uncertain.",
+        "In SORTING, the controller shall set the servo to 45° for ACCEPT or 135° for REJECT, wait 300 ms before advancing the belt, soft-start both motors forward for 1500 ms to clear the item, stop both motors, return the servo to Neutral at 90° and wait 300 ms, increment the matching counter once after the timed clear and servo return without independent bin-delivery verification, then transition to IDLE, log [STATE] IDLE, and await the next CON_FOR command.",
+        "The firmware shall use a non-blocking FreeRTOS task-and-queue architecture comprising conveyor_fsm, us_sensor_task, and an esp_http_server task, and shall not busy-wait inside an HTTP handler."
+      ],
+      "requirement_ids": [
+        "FR-015",
+        "FR-016",
+        "FR-017",
+        "FR-018",
+        "FR-019",
+        "FR-020",
+        "SF-001",
+        "FR-022",
+        "FR-025",
+        "NFR-003"
+      ],
+      "tasks": [],
+      "gate": "ask",
+      "criteria": []
+    },
+    {
+      "id": "cat-6",
+      "name": "HTTP API & Classification Client",
+      "description": "Covers the HTTP server endpoints, request validation and responses, state/status reporting, move-duration limits, and the outbound classification request contract.",
+      "requirements": [
+        "The firmware shall reject HTTP conveyor-move requests with a requested duration greater than 15000 ms.",
+        "The HTTP server shall validate incoming request inputs and return responses with Content-Type: application/json.",
+        "When accepting a move request, the HTTP server shall atomically reserve the IDLE state and reject concurrent requests with HTTP 409 Conflict.",
+        "The move endpoints shall post accepted command events to the FSM queue and return immediately without blocking for motor motion to finish.",
+        "The POST /con_for endpoint shall accept the move duration as either the query parameter ?t=<ms> or the JSON body field {\"t\": <ms>}; when both are present, it shall use the query parameter or validate the two values consistently.",
+        "The POST /con_for endpoint shall accept only integer durations from 1 through CON_MAX_DURATION_MS milliseconds, inclusive.",
+        "The POST /con_for endpoint shall return HTTP 200 OK with {\"status\":\"ok\",\"action\":\"CON_FOR\",\"duration_ms\":<ms>} only when the controller state is IDLE, stby is true, and the unresolved-object interlock permits the move.",
+        "The POST /con_for endpoint shall return HTTP 400 Bad Request with {\"status\":\"error\",\"reason\":\"invalid_duration\"} when the duration is invalid.",
+        "The POST /con_for endpoint shall return HTTP 409 Conflict with {\"status\":\"error\",\"reason\":\"busy\",\"state\":\"<STATE>\"} when the controller is busy or not armed.",
+        "The controller shall accept only an HTTP 200 JSON classification decision of ACCEPT or REJECT and associate ACCEPT with the 45° Bin A servo position and REJECT with the 135° Bin B servo position.",
+        "The HTTP server shall provide GET /status with the controller state, stby status, accept_count, reject_count, and bin_full status.",
+        "The POST /con_rev endpoint shall accept a move duration in the JSON body field {\"t\": <ms>} and return HTTP 200 with a success response when the command is accepted.",
+        "The POST /con_rev endpoint shall return HTTP 200 with {\"status\":\"ok\",\"action\":\"CON_REV\",\"duration_ms\":<ms>} only when state is IDLE, stby is true, and the unresolved-object interlock permits the move, and shall return HTTP 409 when an unresolved object is present.",
+        "The POST /con_rev endpoint shall accept the duration in the query parameter ?t=<ms> as well as the JSON body field {\"t\": <ms>}, and shall apply the /con_for duration validation, including integer values from 1 through CON_MAX_DURATION_MS inclusive.",
+        "The GET /status response shall include ir_triggered and ultrasonic_cm, with state limited to BOOT_WAIT_WIFI, IDLE, CON_FOR, CON_REV, CLASSIFYING, or SORTING, and ultrasonic_cm reporting the last valid reading or -1.0 when timed out or no reading is available.",
+        "When classification is triggered during CON_FOR or IDLE by a debounced falling edge, or by stationary retry of a pending object, the controller shall issue a POST request to /classify at the configured laptop endpoint with Content-Type: application/json, body {\"event\":\"object_detected\",\"sensor\":\"ir_j2\"}, and a client timeout no greater than 3000 ms."
+      ],
+      "requirement_ids": [
+        "FR-011",
+        "IF-006",
+        "IF-007",
+        "IF-008",
+        "IF-009",
+        "IF-010",
+        "IF-011",
+        "IF-012",
+        "IF-013",
+        "IF-014",
+        "IF-017",
+        "IF-018",
+        "IF-019",
+        "IF-020",
+        "IF-021",
+        "IF-022"
+      ],
+      "tasks": [],
+      "gate": "ask",
+      "criteria": []
+    }
+  ],
+  "file_checksum": "a19e34f7155f41267b06218c7d6be78f5bf1c86f5e53d5733d10de8aa000fd0a"
+}

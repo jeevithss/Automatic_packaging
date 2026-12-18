@@ -1,0 +1,42 @@
+{
+  "schema": "firmgen.architecture/1",
+  "images": [
+    {"name": "hardware_hack_firmware", "linker_script": "ESP-IDF generated linker scripts", "purpose": "Single factory application; preserve imported ESP32-C5 target and partition configuration; no OTA"}
+  ],
+  "tasks": [
+    {"entry": "conveyor_fsm_task", "priority": 5, "stack_bytes": 8192, "period_ms": 5, "purpose": "Own motion sequence and counters; perform bounded classification requests"},
+    {"entry": "us_sensor_task", "priority": 4, "stack_bytes": 3072, "period_ms": 250, "purpose": "Schedule asynchronous ultrasonic measurements"},
+    {"entry": "httpd", "priority": 5, "stack_bytes": 6144, "period_ms": 0, "purpose": "SDK HTTP server; validate requests and reserve command queue slots"},
+    {"entry": "sys_evt", "priority": 20, "stack_bytes": 4096, "period_ms": 0, "purpose": "SDK event loop; disconnect safety independent of blocking classification"}
+  ],
+  "resources": [
+    {"name": "motor direction and LEDC timer 0", "kind": "peripheral", "owner": "conveyor_fsm_task", "users": []},
+    {"name": "servo LEDC timer 1", "kind": "peripheral", "owner": "conveyor_fsm_task", "users": []},
+    {"name": "STBY serialized safety gate", "kind": "peripheral", "owner": "motor_ctrl safety gate", "users": ["conveyor_fsm_task", "sys_evt"]},
+    {"name": "ultrasonic trigger and echo timestamps", "kind": "peripheral", "owner": "us_sensor_task", "users": ["GPIO ISR", "esp_timer callback"]},
+    {"name": "command queue", "kind": "queue", "owner": "conveyor_fsm_task", "users": ["httpd", "sys_evt"]},
+    {"name": "status reservation and safety epoch", "kind": "mutex", "owner": "conveyor_fsm_task", "users": ["httpd", "sys_evt", "us_sensor_task"]},
+    {"name": "classification response buffer", "kind": "buffer", "owner": "conveyor_fsm_task", "users": []},
+    {"name": "Wi-Fi NVS calibration", "kind": "flash", "owner": "wifi_net", "users": ["sys_evt"]}
+  ],
+  "modules": [
+    {"name": "app_config", "header": "firmware/configs/app_config.h", "purpose": "Native GPIO map and all tunables with network Kconfig bindings", "depends_on": []},
+    {"name": "motor_ctrl", "header": "firmware/interfaces/motor_ctrl.h", "purpose": "Synchronized motor PWM and serialized safety disable", "depends_on": ["app_config"]},
+    {"name": "servo_ctrl", "header": "firmware/interfaces/servo_ctrl.h", "purpose": "Three specified positions using separate LEDC timer", "depends_on": ["app_config"]},
+    {"name": "sensors", "header": "firmware/interfaces/sensors.h", "purpose": "Debounced IR and asynchronous ultrasonic sampling", "depends_on": ["app_config"]},
+    {"name": "wifi_net", "header": "firmware/interfaces/wifi_net.h", "purpose": "STA lifecycle and bounded reconnect", "depends_on": ["app_config", "motor_ctrl"]},
+    {"name": "http_api", "header": "firmware/interfaces/http_api.h", "purpose": "Move and status endpoints plus classification client", "depends_on": ["app_config", "conveyor_fsm"]},
+    {"name": "conveyor_fsm", "header": "firmware/services/conveyor_fsm.h", "purpose": "Portable state transitions, unresolved interlock and volatile counters", "depends_on": ["motor_ctrl", "servo_ctrl", "sensors"]},
+    {"name": "main", "header": "firmware/interfaces/boot_platform.h", "purpose": "Checked fail-closed boot and task startup", "depends_on": ["motor_ctrl", "servo_ctrl", "sensors", "wifi_net"]}
+  ],
+  "decisions": [
+    {"what": "Use frozen Glyph carrier native GPIO mapping, not DevKit peripheral wiring", "why": "IF-002 states exact wiring; no automatic remapping"},
+    {"what": "GPIO15 remains assigned but Motor B PWM is disabled pending commissioning", "why": "HW-002 requires installed-module availability confirmation before enabling PWM; both motors remain inhibited"},
+    {"what": "Retain existing app_main entry and imported target configuration", "why": "Adopt customer project without set-target or startup replacement"},
+    {"what": "Vendor calls reside in platforms/esp32; portable policy resides in services/modules", "why": "Keep decisions host-testable"},
+    {"what": "STBY enable and disconnect serialize under one platform critical section with an interruption epoch", "why": "Stale motion or classification must never re-enable motors"},
+    {"what": "Network settings retain documented unset placeholders; query duration takes precedence", "why": "No credentials supplied; specification permits query precedence"},
+    {"what": "Planned task stacks require runtime high-water validation", "why": "No hardware observations exist"}
+  ],
+  "revisions": []
+}

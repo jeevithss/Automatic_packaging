@@ -1,0 +1,88 @@
+/** @file app_config.h
+ * @brief Glyph carrier native GPIO assignments and boot configuration.
+ */
+#ifndef APP_CONFIG_H
+#define APP_CONFIG_H
+/* SDK Kconfig bindings stay in this platform configuration boundary. */
+#include "sdkconfig.h"
+#ifdef CONFIG_WIFI_STA_SSID
+#define APP_WIFI_SSID CONFIG_WIFI_STA_SSID
+#else
+#define APP_WIFI_SSID "<WIFI_SSID>"
+#endif
+#ifdef CONFIG_WIFI_STA_PASSWORD
+#define APP_WIFI_PASSWORD CONFIG_WIFI_STA_PASSWORD
+#else
+#define APP_WIFI_PASSWORD "<WIFI_PASSWORD>"
+#endif
+#ifdef CONFIG_LAPTOP_API_HOST
+#define APP_LAPTOP_API_HOST CONFIG_LAPTOP_API_HOST
+#else
+#define APP_LAPTOP_API_HOST "<LAPTOP_IP>"
+#endif
+#ifdef CONFIG_LAPTOP_API_PORT
+#define APP_LAPTOP_API_PORT CONFIG_LAPTOP_API_PORT
+#else
+#define APP_LAPTOP_API_PORT (8000)
+#endif
+#ifdef CONFIG_HTTP_SERVER_PORT
+#define APP_HTTP_SERVER_PORT CONFIG_HTTP_SERVER_PORT
+#else
+#define APP_HTTP_SERVER_PORT (80)
+#endif
+#define APP_IR_DEBOUNCE_MS (50U)
+#define APP_SENSOR_STEP_MS (5U)
+#define APP_US_POLL_MS (250U)
+#define APP_US_TIMEOUT_US (30000U)
+#define APP_US_TRIGGER_US (10U)
+#define APP_US_PER_CM (58.0f)
+#define APP_BIN_THRESHOLD_CM (10.0f)
+#define APP_BIN_REQUIRED_READINGS (3U)
+#define APP_SENSOR_STACK_BYTES (3072U)
+#define APP_SENSOR_PRIORITY (4U)
+#define APP_WIFI_RETRY_INITIAL_US (1000000ULL)
+#define APP_WIFI_RETRY_MAX_US (30000000ULL)
+#define APP_MOTOR_A_PWM_GPIO (10)
+#define APP_MOTOR_B_PWM_GPIO (15)
+#define APP_MOTOR_EN_GPIO (23)
+#define APP_MOTOR_A_IN1_GPIO (4)
+#define APP_MOTOR_A_IN2_GPIO (5)
+#define APP_MOTOR_B_IN1_GPIO (11)
+#define APP_MOTOR_B_IN2_GPIO (9)
+#define APP_SERVO_PWM_GPIO (8)
+#define APP_IR_GPIO (24)
+#define APP_US_TRIG_GPIO (6)
+#define APP_US_ECHO_GPIO (1)
+/* Remains zero until installed-module GPIO15 commissioning is documented. */
+#define APP_MOTOR_B_PWM_COMMISSIONED (0)
+#define APP_MOTOR_FREQUENCY_HZ (1000U)
+#define APP_MOTOR_RESOLUTION_BITS (10U)
+#define APP_MOTOR_RUN_DUTY_PCT (70U)
+#define APP_MOTOR_B_INVERT_DIR (0)
+#define APP_MOTOR_SOFT_START_MS (150U)
+#define APP_MOTOR_BRAKE_MS (80U)
+#define APP_SERVO_ACCEPT_US (1000U)
+#define APP_SERVO_REJECT_US (2000U)
+#define APP_SERVO_SETTLE_MS (300U)
+/* Bench-only one-shot sequence; disable after physical commissioning. */
+#define APP_SERVO_BENCH_TEST_ENABLED (0)
+#define APP_SERVO_BENCH_HOLD_MS (2000U)
+#define APP_SORT_CLEAR_MS (1500U)
+#define APP_HTTP_BODY_BYTES (256U)
+#define APP_HTTP_QUERY_BYTES (128U)
+#define APP_HTTP_DURATION_BYTES (16U)
+#define APP_HTTP_RESPONSE_BYTES (384U)
+#define APP_CLASSIFY_RESPONSE_BYTES (1024U)
+#define APP_HTTP_CLIENT_BUFFER_BYTES (1024)
+#define APP_CLASSIFY_TIMEOUT_MS (3000)
+#define APP_HTTP_STACK_BYTES (6144U)
+#define APP_HTTP_RECV_TIMEOUT_S (1U)
+#define APP_FSM_STACK_BYTES (8192U)
+#define APP_FSM_PRIORITY (5U)
+#define APP_FSM_STEP_MS (5U)
+#define APP_CON_MAX_DURATION_MS (15000U)
+#define APP_SERVO_FREQUENCY_HZ (50U)
+#define APP_SERVO_PERIOD_US (20000U)
+#define APP_SERVO_NEUTRAL_US (1500U)
+#define APP_SERVO_RESOLUTION_BITS (12U)
+#endif

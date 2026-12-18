@@ -1,0 +1,24 @@
+{
+  "schema": "firmgen.build/1",
+  "source_fingerprint": "3231c95ec4df037224c1e460bce49b66db299ecf11c05f2d5afb1812a219449e",
+  "image": "build/hardware_hack_firmware.elf",
+  "image_sha256": "5dd7e9941e2362c9a9a585392dc6d548ce28779d5b72cefaf14d0f4e1a57a90a",
+  "platform": "espidf",
+  "configuration": "C:\\Firmgen\\Prerequisites\\06_ESP-IDF\\esp-idf-release-v5.5",
+  "compile_database_sha256": "b8f4caadb9b2436637abf0086c04ff1aeffa71a460c1f01406bce99201250b9f",
+  "metadata_hashes": {
+    "build/CMakeCache.txt": "9665ebb9a7e32138f3fa0a260e571a0618e869b1df49fc94eb43ec425114c67b",
+    "build/CMakeFiles/3.30.2/CMakeCCompiler.cmake": "f13e1eceb9e281a47331dd1340df0c2838fecb9062ff4bb295d47eec21ca3bec",
+    "build/bootloader/bootloader.bin": "05feef9d13b3bad238a640723d743d91428d33e46c57b7b4b450de762588a67d",
+    "build/compile_commands.json": "b8f4caadb9b2436637abf0086c04ff1aeffa71a460c1f01406bce99201250b9f",
+    "build/flasher_args.json": "0fd8f3377a8fc6ea996744acd9ae3ee679fdba48e9c719e6c0f71ec4e8d5fa7b",
+    "build/hardware_hack_firmware.bin": "8480eeac29b9dbb2abcac212b00837cf8ca04bd2908dd381af3c764a1da050a6",
+    "build/partition_table/partition-table.bin": "7f00b6c042a89b15b0cac534f82ed988caf29278ff5700b0c511eb1b5bb7c820",
+    "build/project_description.json": "9fbae8acdaf93a6446903ae82d13fe4b3306a6e41732627249dbf78b903a2513"
+  },
+  "compiler_facts": [
+    "set(CMAKE_C_COMPILER \"C:/Users/surya/.espressif/tools/riscv32-esp-elf/esp-14.2.0_20241119/riscv32-esp-elf/bin/riscv32-esp-elf-gcc.exe\")",
+    "set(CMAKE_C_COMPILER_ID \"GNU\")",
+    "set(CMAKE_C_COMPILER_VERSION \"14.2.0\")"
+  ]
+}

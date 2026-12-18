@@ -1,0 +1,25 @@
+menu "Glyph conveyor network configuration"
+
+config WIFI_STA_SSID
+    string "Wi-Fi station SSID"
+    default "<WIFI_SSID>"
+
+config WIFI_STA_PASSWORD
+    string "Wi-Fi station password"
+    default "<WIFI_PASSWORD>"
+
+config LAPTOP_API_HOST
+    string "Laptop classification API host"
+    default "<LAPTOP_IP>"
+
+config LAPTOP_API_PORT
+    int "Laptop classification API port"
+    range 1 65535
+    default 8000
+
+config HTTP_SERVER_PORT
+    int "Controller HTTP server port"
+    range 1 65535
+    default 80
+
+endmenu
